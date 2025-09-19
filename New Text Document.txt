@@ -1,0 +1,568 @@
+package np_project;
+
+import java.io.*;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.util.Scanner;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public class Client {
+
+    public static void main(String[] args)  {
+
+        
+        try {
+            Socket socket = new Socket(InetAddress.getLoopbackAddress(), 5000);
+            Scanner input = new Scanner(System.in);
+            
+            
+            ObjectInputStream din = new ObjectInputStream(socket.getInputStream());
+            ObjectOutputStream dout = new ObjectOutputStream(socket.getOutputStream());
+            
+            
+            System.out.println("Welcome To Medical Platform \n\nYou Are ? \n 1.Doctor\n 2.Patient\n\n");
+            int choice = input.nextInt();
+            input.nextLine();
+            
+            // Send choice to the server
+            
+            dout.writeInt(choice);
+            dout.flush();
+            
+            
+            
+            // If the user is a doctor
+            
+            
+            if (choice == 1) {
+                Doctor doctor = null ;
+                while (true) {
+                    
+                    System.out.println("Want to?\n 1.Register\n 2.Log in");
+                    choice = input.nextInt();
+                    input.nextLine();
+                    
+                    // Send choice to the server
+                
+                    dout.writeInt(choice);
+                    dout.flush();
+                    
+                    
+                    if (choice == 1) { // Register
+                        System.out.println("Enter Your Name:");
+                        String name = input.nextLine();
+                        System.out.println("Enter Your Username:");
+                        String username = input.nextLine();
+                        System.out.println("Enter Your Password:");
+                        String password = input.nextLine();
+                        
+                        
+                        dout.writeUTF(name);
+                        dout.writeUTF(username);
+                        dout.writeUTF(password);
+                        dout.flush();
+                        
+                        
+                        System.out.println("Waiting for server approval...");
+                        
+                        boolean accept = din.readBoolean();
+                        if (accept) {
+                            System.out.println("Enter Your Experience (in years):");
+                            int years = input.nextInt();
+                            input.nextLine(); // Consume the newline character
+
+                            System.out.println("Enter Your Specialty:");
+                            String specialty = input.nextLine();
+
+                            dout.writeInt(years);
+                            dout.writeUTF(specialty);
+                            dout.flush();
+                            System.out.println("Registration successful!");
+                        } else {
+                            System.out.println("The server rejected your registration request.");
+                            socket.close();
+                            break;
+                        }
+                        
+                        
+                    } else if (choice == 2) { // Log in
+                        System.out.println("Enter username:");
+                        String username = input.nextLine();
+                        System.out.println("Enter password:");
+                        String password = input.nextLine();
+                        
+                        
+                        dout.writeUTF(username);
+                        dout.writeUTF(password);
+                        dout.flush();
+
+                        boolean loggedIn = din.readBoolean();
+                        if (loggedIn) {
+                            System.out.println("Login successful!");
+                            // Doctor main menu logic here
+                            while (true) {
+                                System.out.println("Doctor’s main menu\n " +
+                                        "1.Browse my tickets\n " +
+                                        "2.Browse general tickets\n " +
+                                        "3.Next ticket\n " +
+                                        "4.Log-off");
+                                int menuChoice = input.nextInt();
+                                input.nextLine(); // Consume the newline character
+
+                                dout.writeInt(menuChoice);
+                                dout.flush();
+
+                                if (menuChoice == 4) {
+                                    System.out.println("Logged off.");
+                                    break;
+                                }
+                                // Additional menu handling logic can go here
+                            }
+                        } else {
+                            System.out.println("Invalid username or password.");
+                        }
+                    
+                    }
+                }
+                
+                
+                
+                
+                
+                
+                
+            } else if (choice == 2) { // If the user is a patient
+                // Patient-specific logic can be added here
+                System.out.println("Patient functionality is not implemented yet.");
+            }
+            
+            // Close resources
+        } catch (IOException ex) {
+            Logger.getLogger(Client.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        
+    }
+}
+
+
+
+------------------------------------------------------------------
+package np_project;
+import java.io.*;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.util.Scanner;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+
+public class Client {
+
+    public static void main(String[] args) throws IOException {
+        
+        Socket socket = new Socket(InetAddress.getLoopbackAddress() ,5000);
+        Scanner input = new Scanner(System.in);
+        System.out.println("Welcome To Medical Platform \n\nYor Are ? \n 1.Doctor\n 2.Patient\n\n");
+        int choice = input.nextInt();
+        String name , password , username ; 
+        input.nextLine();
+        
+        //DataInputStream din = new DataInputStream(socket.getInputStream());
+        ObjectInputStream din = new ObjectInputStream(socket.getInputStream());
+        
+        ObjectOutputStream dout = new ObjectOutputStream(socket.getOutputStream());
+        
+        //tell server if i am doctor or patient . 
+        dout.writeInt(choice);
+        dout.flush();
+        
+       
+        
+        
+        //if choice is doctor 
+        if(choice == 1 ){
+            
+            
+            for(;;){
+            System.out.println("Want to ?\n 1.Register\n 2.Log in");
+            choice = input.nextInt();
+            input.nextLine();
+            //Send you want register or login 
+            dout.writeInt(choice);
+            dout.flush();
+            
+            
+            
+            ///Register
+            if(choice == 1 ){
+                System.out.println("Enter Your Name:");
+                 name = input.nextLine();
+                System.out.println("Enter Your Username:");
+                 username = input.nextLine();
+                System.out.println("Enter Your Password:");
+                 password = input.nextLine();
+                
+                dout.writeUTF(name);
+                dout.writeUTF(username);
+                dout.writeUTF(password);
+                dout.flush();
+                
+                //is Accept ?
+                boolean accept = din.readBoolean() ;
+                 
+                // If the server approves the doctor
+                if(accept)
+                {
+                System.out.println("Enter Your Exerience:");
+                int years = input.nextInt();
+                input.nextLine();
+                System.out.println("Enter Your spetiont:");
+                String specialty = input.nextLine();
+                
+                dout.writeInt(years);
+               
+                dout.writeUTF(specialty);
+                dout.flush();
+                
+                }
+                
+                else {
+                    System.out.println("The server rejected your request.");
+                    socket.close();
+                }
+                
+                
+
+                
+            }
+            
+            //Log in 
+            else if (choice == 2){
+                
+                System.out.println("Enter username and password ");
+                
+                username = input.nextLine();
+                password = input.nextLine();
+                
+                
+                dout.writeUTF(username);
+                dout.writeUTF(password);
+                dout.flush();
+                
+                //login is done or not ?
+                if(din.readBoolean())
+                {
+                    
+                    try {
+                        Doctor doctor= (Doctor) din.readObject();
+                        System.out.println("Welcome Doctor "+doctor.name +"/"+doctor.specialty);
+                        //Here the main mnue for doctor (logoff , next ticket , browes ticket , general ticket ) 
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                    } catch (ClassNotFoundException ex) {
+                        System.out.println("Error in recive Doctor object !! (LogIn case)");
+                    }
+                    
+                    
+                    
+                }
+                
+                else{
+                    System.out.println("No user with the entered name, Or wrong password");
+                }
+                
+            }
+            
+            
+            
+        
+           }
+            
+        
+            
+            
+            
+            
+        }
+            
+            
+            
+        //if choice is patient
+        else if (choice == 2 ){
+            
+        }
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+    }
+    
+}
+
+----------------------------------------
+
+
+
+package np_project;
+import java.io.*;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.util.Scanner;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+
+public class Client {
+    Scanner input = new Scanner(System.in);
+    
+    int  Welcome (ObjectOutputStream dout){
+       
+            //return if client doctor or patient
+            System.out.println("Welcome To Medical Platform \n\nYor Are ? \n 1.Doctor\n 2.Patient\n\n");
+            int choice = input.nextInt();
+            input.nextLine();
+            
+        try {
+            
+            //send choice to server 
+            dout.writeInt(choice);
+            dout.flush();
+        } catch (IOException ex) {
+            System.out.println("Error in Welcom method , When send choice to server , Client side ");
+        }
+        
+            return choice ;
+             
+            
+       
+        
+    }
+    
+    void Register(ObjectOutputStream dout , ObjectInputStream din ,Socket socket){
+        
+    }
+    
+    Doctor Login(ObjectOutputStream dout , ObjectInputStream din){
+        
+        Doctor doctor = null ;
+        System.out.println("Enter username and password ");
+                
+        String username = input.nextLine();
+        String password = input.nextLine();
+                
+                
+        try {
+            dout.writeUTF(username);
+            dout.writeUTF(password);
+            dout.flush();
+        } catch (IOException ex) {
+            System.out.println("Error in Login method in Client side , when try to send login info to server ");
+        }
+        
+        
+        
+        try {
+            if(din.readBoolean())
+            {
+                
+                
+                 doctor= (Doctor) din.readObject();
+                
+                
+            }
+            
+            else{
+                    System.out.println("No user with the entered name, Or wrong password");
+                }
+        } catch (IOException ex) {
+            System.out.println("Error in login register in client side , when try to recive approvel from server ");
+        } catch (ClassNotFoundException ex) {
+            System.out.println("Error in login register in client side , when try to recive the Doctor object  ");
+        }
+        
+        return doctor ; 
+    }
+
+    void DoctorMenu(){
+        
+        
+                            
+        System.out.println("Doctor’s main menu\n "
+                            + "1.Browse my tickets\n "
+                            + "2.Browse general tickets\n "
+                            + "3.Next ticket\n "
+                            + "4.Log-off");
+                            
+                            
+                        
+        
+    }
+    
+    public static void main(String[] args) throws IOException {
+        
+        Socket socket = new Socket(InetAddress.getLoopbackAddress() ,5000);
+        Scanner input = new Scanner(System.in);
+        Client client = new Client();
+        
+        
+        
+        
+        //DataInputStream din = new DataInputStream(socket.getInputStream());
+        ObjectInputStream din = new ObjectInputStream(socket.getInputStream());
+        
+        ObjectOutputStream dout = new ObjectOutputStream(socket.getOutputStream());
+        
+        //tell server If I am doctor or patient . 
+        int choice  = client.Welcome(dout) ;
+        
+        
+       
+        
+        
+        //if choice is doctor 
+        if(choice == 1 ){
+            
+            
+            for(;;){
+            
+            System.out.println("Want to ?\n 1.Register\n 2.Log in");
+            choice = input.nextInt();
+            input.nextLine();
+        
+            //send choice to server
+            dout.writeInt(choice);
+            dout.flush();
+           
+            
+            ///Register
+            if(choice == 1 ){
+
+                //client.Register(dout, din, socket);
+                
+                System.out.println("Enter Your Name:");
+        String name = input.nextLine();
+        System.out.println("Enter Your Username:");
+        String username = input.nextLine();
+        System.out.println("Enter Your Password:");
+        String password = input.nextLine();
+                
+        try {
+            dout.writeUTF(name);
+            dout.writeUTF(username);
+            dout.writeUTF(password);
+            dout.flush();
+        } catch (IOException ex) {
+            System.out.println("Error in register method in client side , when send registration info to server ");
+        }
+                
+        System.out.println("Waiting for server approval");
+        //is Accept ?
+        
+        try {
+            boolean accept = din.readBoolean();
+            if(accept)
+                {
+                System.out.println("Enter Your Exerience:");
+                int years = input.nextInt();
+                input.nextLine();
+                System.out.println("Enter Your spetiont:");
+                String specialty = input.nextLine();
+                
+                dout.writeInt(years);
+               
+                dout.writeUTF(specialty);
+                dout.flush();
+                
+                }
+                
+                else {
+                    System.out.println("The server rejected your request.");
+                    socket.close();
+                }
+        } catch (IOException ex) {
+            System.out.println("Error in register method in Client side  ");
+        }
+                 
+                // If the server approves the doctor
+                
+
+        
+            
+        
+        
+        
+                
+            }
+            
+            //Log in 
+            else if (choice == 2){
+                
+                
+                Doctor doctor = client.Login(dout, din);
+                
+                
+                //Doctor’s main menu
+                if(doctor != null ){
+                    
+                
+                  
+                }
+            
+            
+            
+                
+                
+                
+            }
+            
+            
+            
+        
+           }
+            
+        
+            
+            
+            
+            
+        }
+            
+            
+            
+        //if choice is patient
+        else if (choice == 2 ){
+            
+        }
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+    }
+    
+}
